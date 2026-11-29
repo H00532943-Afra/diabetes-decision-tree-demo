@@ -8,34 +8,34 @@ import streamlit as st
 
 APP_DIR = Path(__file__).resolve().parent
 
-GROUPS = (
-    ("Profile", (
-        ("age", "Age"),
-        ("bmi", "BMI"),
-        ("waist_to_hip_ratio", "Waist-to-hip ratio"),
-        ("smoking_status", "Smoking status"),
-        ("alcohol_consumption_per_week", "Alcohol per week"),
-    )),
-    ("Daily habits", (
-        ("physical_activity_minutes_per_week", "Activity (min/week)"),
-        ("diet_score", "Diet score"),
-        ("sleep_hours_per_day", "Sleep (hours/day)"),
-        ("screen_time_hours_per_day", "Screen time (hours/day)"),
-    )),
-    ("Measurements", (
-        ("systolic_bp", "Systolic BP"),
-        ("diastolic_bp", "Diastolic BP"),
-        ("heart_rate", "Heart rate"),
-        ("glucose_fasting", "Fasting glucose"),
-        ("glucose_postprandial", "Post-meal glucose"),
-    )),
-    ("Lab & history", (
-        ("hba1c", "HbA1c (%)"),
-        ("family_history_diabetes", "Diabetes family history"),
-        ("hypertension_history", "Hypertension history"),
-        ("cardiovascular_history", "Cardiovascular history"),
-    )),
-)
+GROUPS = {
+    "Profile": {
+        "age": "Age",
+        "bmi": "BMI",
+        "waist_to_hip_ratio": "Waist-to-hip ratio",
+        "smoking_status": "Smoking status",
+        "alcohol_consumption_per_week": "Alcohol per week",
+    },
+    "Daily habits": {
+        "physical_activity_minutes_per_week": "Activity (min/week)",
+        "diet_score": "Diet score",
+        "sleep_hours_per_day": "Sleep (hours/day)",
+        "screen_time_hours_per_day": "Screen time (hours/day)",
+    },
+    "Measurements": {
+        "systolic_bp": "Systolic BP",
+        "diastolic_bp": "Diastolic BP",
+        "heart_rate": "Heart rate",
+        "glucose_fasting": "Fasting glucose",
+        "glucose_postprandial": "Post-meal glucose",
+    },
+    "Lab & history": {
+        "hba1c": "HbA1c (%)",
+        "family_history_diabetes": "Diabetes family history",
+        "hypertension_history": "Hypertension history",
+        "cardiovascular_history": "Cardiovascular history",
+    },
+}
 
 SAMPLE_A = {
     "age": 50,
@@ -92,6 +92,7 @@ STYLES = """
     border-radius: 16px;
     padding: 1rem 1.4rem;
     color: #fff;
+    margin-bottom: .45rem;
 }
 .demo-banner h1 {
     color: #fff;
@@ -199,15 +200,14 @@ def render_field(key, label):
 def main():
     st.set_page_config(page_title="Diabetes Classification Demo", layout="wide")
 
-    st.markdown(
-        STYLES + """
-        <header class="demo-banner">
-            <h1>Diabetes Classification Demo</h1>
-            <p>Decision Tree · CDS 4003 student prototype · Use fictional profiles only.</p>
-        </header>
-        """,
-        unsafe_allow_html=True,
+    banner = (
+        '<header class="demo-banner">'
+        '<h1>Diabetes Classification Demo</h1>'
+        '<p>Decision Tree · CDS 4003 student prototype · Use fictional profiles only.</p>'
+        '</header>'
     )
+    st.markdown(STYLES, unsafe_allow_html=True)
+    st.markdown(banner, unsafe_allow_html=True)
 
     try:
         model, columns = load_model()
@@ -223,13 +223,13 @@ def main():
     sample_b.button("Load sample B", on_click=load_profile, args=(SAMPLE_B,))
 
     with st.form("sample_profile"):
-        for column, (heading, fields) in zip(st.columns(4), GROUPS):
+        for column, (heading, fields) in zip(st.columns(4), GROUPS.items()):
             with column:
                 st.markdown(
                     f'<div class="group-title">{heading}</div>',
                     unsafe_allow_html=True,
                 )
-                for key, label in fields:
+                for key, label in fields.items():
                     render_field(key, label)
 
         action, result_column = st.columns([1.5, 4.5])
@@ -250,7 +250,6 @@ def main():
             st.session_state["prediction"] = predict_profile(profile, model, columns)
 
     prediction = st.session_state.get("prediction")
-
     if error:
         style, message = "error", error
     elif prediction == 1:
