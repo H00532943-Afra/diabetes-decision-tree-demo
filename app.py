@@ -70,7 +70,7 @@ def main():
         """
 <style>
 [data-testid="stAppViewContainer"] {background: #f3f7fc;}
-.block-container {max-width: 1260px; padding-top: 4.5rem; padding-bottom: 1.5rem;}
+.block-container {max-width: 1580px; padding: 4.5rem clamp(1rem, 3vw, 3rem) 1.5rem;}
 .demo-banner {
     background: linear-gradient(115deg, #112844, #1c4e75);
     border-radius: 16px; padding: 1.1rem 1.4rem; margin-bottom: .45rem;
@@ -79,12 +79,12 @@ def main():
 .demo-banner p {color: #dceefe; margin: .35rem 0 0;}
 [data-testid="stForm"] {
     background: white; border: 1px solid #d6e3f0;
-    border-radius: 14px; padding: 1.1rem 1.2rem;
+    border-radius: 14px; padding: 1.2rem 1.4rem;
 }
 [data-testid="stForm"] [data-testid="stVerticalBlock"] {gap: .55rem;}
 .group-title {
     background: #eaf3fc; color: #194568; border-radius: 8px;
-    font-weight: 700; padding: .45rem .65rem; margin-bottom: .35rem;
+    font-weight: 700; padding: .45rem .65rem; margin-bottom: .8rem;
 }
 [data-testid="stForm"] [data-testid="stWidgetLabel"] p,
 [data-testid="stForm"] [data-testid="stCheckbox"] p {color: #243e58;}
@@ -114,12 +114,12 @@ def main():
 
     if "age" not in st.session_state:
         load_profile(SAMPLE_A)
-    left, right, _ = st.columns([1, 1, 2], gap="small")
+    left, right, _ = st.columns([1, 1, 2], gap="medium")
     left.button("Load sample A", on_click=load_profile, args=(SAMPLE_A,))
     right.button("Load sample B", on_click=load_profile, args=(SAMPLE_B,))
 
     with st.form("sample_profile"):
-        for group, (heading, fields) in zip(st.columns(4), GROUPS):
+        for group, (heading, fields) in zip(st.columns(4, gap="medium"), GROUPS):
             with group:
                 st.markdown(f'<div class="group-title">{heading}</div>', unsafe_allow_html=True)
                 for key, label in fields:
