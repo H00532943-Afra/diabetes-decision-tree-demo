@@ -1,0 +1,24 @@
+{
+  "prepared_input_columns": [
+    "activity_to_screen_ratio",
+    "age",
+    "alcohol_consumption_per_week",
+    "bmi",
+    "cardiovascular_history",
+    "diastolic_bp",
+    "diet_score",
+    "family_history_diabetes",
+    "glucose_fasting",
+    "glucose_postprandial",
+    "hba1c",
+    "heart_rate",
+    "hypertension_history",
+    "physical_activity_minutes_per_week",
+    "pulse_pressure",
+    "screen_time_hours_per_day",
+    "sleep_hours_per_day",
+    "smoking_status",
+    "systolic_bp",
+    "waist_to_hip_ratio"
+  ]
+}
