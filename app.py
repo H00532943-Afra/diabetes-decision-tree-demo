@@ -1,8 +1,7 @@
-"""CDS 4003 Diabetes Classification Demo."""
+"""Streamlit demo for the CDS 4003 Decision Tree project."""
 
 import json
 from pathlib import Path
-from textwrap import dedent
 
 import joblib
 import pandas as pd
@@ -10,13 +9,12 @@ import streamlit as st
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
+
 DATASET_URL = (
     "https://www.kaggle.com/datasets/"
     "mohankrishnathalla/diabetes-health-indicators-dataset"
 )
-REPOSITORY_URL = (
-    "https://github.com/H00532943-Afra/diabetes-decision-tree-demo"
-)
+REPOSITORY_URL = "https://github.com/H00532943-Afra/diabetes-decision-tree-demo"
 
 GROUPS = (
     ("Profile", (
@@ -111,6 +109,149 @@ FEATURE_IMPORTANCE = pd.Series(
     name="Feature importance (%)",
 )
 
+HEADER = """
+<style>
+[data-testid="stAppViewContainer"] { background: #f3f7fc; }
+
+.block-container {
+    max-width: 1700px;
+    padding: 3.75rem clamp(1rem, 3vw, 3rem) 1.5rem;
+}
+
+.demo-banner {
+    background: linear-gradient(115deg, #112844, #1c4e75);
+    border-radius: 18px;
+    padding: clamp(1rem, 2vw, 1.65rem);
+}
+
+.demo-banner h1 {
+    color: white;
+    font-size: clamp(1.5rem, 3vw, 2.35rem);
+    line-height: 1.2;
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+}
+
+.demo-banner p {
+    color: #e3effb;
+    line-height: 1.5;
+    margin: .4rem 0 0;
+}
+
+[data-testid="stForm"] {
+    background: white;
+    border: 1px solid #d6e3f0;
+    border-radius: 16px;
+    padding: clamp(.85rem, 1.5vw, 1.4rem);
+}
+
+[data-testid="stForm"] [data-testid="stVerticalBlock"] {
+    gap: .75rem;
+}
+
+.group-title {
+    background: #eaf3fc;
+    color: #194568;
+    border-radius: 8px;
+    margin: 0;
+    padding: .55rem .75rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stForm"] [data-testid="stWidgetLabel"] p,
+[data-testid="stForm"] [data-testid="stCheckbox"] p {
+    color: #243e58;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stFormSubmitButton"] button {
+    background: #195e96;
+    border-color: #195e96;
+    color: white;
+    border-radius: 8px;
+}
+
+[data-testid="stFormSubmitButton"] button p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stForm"] [data-testid="stHorizontalBlock"] {
+    gap: clamp(1rem, 2vw, 2rem);
+}
+
+[data-testid="stForm"] [data-testid="stHorizontalBlock"] > * {
+    min-width: 0;
+}
+
+[data-testid="stTabs"] [role="tablist"] {
+    flex-wrap: wrap;
+    row-gap: .25rem;
+}
+
+[data-testid="stTabs"] [role="tab"] {
+    white-space: normal;
+    text-align: left;
+}
+
+.result-card {
+    border: 1px solid #d2dfed;
+    background: #edf4fb;
+    color: #23425f;
+    border-radius: 10px;
+    padding: .7rem 1rem;
+    font-weight: 650;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.result-card.negative {
+    background: #eaf7f0;
+    border-color: #b7dfca;
+    color: #155541;
+}
+
+.result-card.positive {
+    background: #fff2e8;
+    border-color: #eec9ad;
+    color: #7a4426;
+}
+
+.result-card.error {
+    background: #fff0f0;
+    border-color: #efc1c1;
+    color: #812f2f;
+}
+
+@media (max-width: 1000px) {
+    [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-testid="stForm"] [data-testid="stHorizontalBlock"] > * {
+        width: 100% !important;
+    }
+}
+
+@media (max-width: 575px) {
+    [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+</style>
+
+<header class="demo-banner">
+<h1>Diabetes Classification Demo</h1>
+<p>Decision Tree · CDS 4003 student project · Use fictional profiles only.</p>
+</header>
+"""
+
 
 @st.cache_resource
 def load_model():
@@ -128,7 +269,6 @@ def load_profile(profile):
 def prepare_profile(profile):
     values = dict(profile)
     values["pulse_pressure"] = profile["systolic_bp"] - profile["diastolic_bp"]
-
     weekly_screen_minutes = profile["screen_time_hours_per_day"] * 7 * 60
     values["activity_to_screen_ratio"] = (
         profile["physical_activity_minutes_per_week"] / weekly_screen_minutes
@@ -136,62 +276,41 @@ def prepare_profile(profile):
     return values
 
 
-def render_header():
-    st.markdown(
-        dedent("""
-            <style>
-            .block-container {
-                max-width: 1720px;
-                padding: 2.5rem clamp(1rem, 3vw, 3rem) 1rem;
-            }
-            .demo-banner {
-                background: linear-gradient(115deg, #112942, #195479);
-                border-radius: 18px;
-                padding: 1rem 1.4rem;
-            }
-            .demo-banner h1 {
-                color: #fff;
-                font-size: clamp(1.6rem, 3vw, 2.45rem);
-                margin: 0;
-                padding: 0;
-            }
-            .demo-banner p {
-                color: #deedf8;
-                margin: .3rem 0 0;
-            }
-            .form-heading {
-                background: #e8f2fb;
-                color: #163e5b;
-                border-radius: 8px;
-                padding: .5rem .7rem;
-                font-weight: 700;
-            }
-            [data-testid="stForm"] [data-testid="stVerticalBlock"] {
-                gap: .7rem;
-            }
-            </style>
-            <div class="demo-banner">
-                <h1>Diabetes Classification Demo</h1>
-                <p>Decision Tree · CDS 4003 student project · Use fictional profiles only.</p>
-            </div>
-        """).strip(),
-        unsafe_allow_html=True,
-    )
+def render_summary(values):
+    with st.expander("Submitted inputs and calculated features"):
+        st.markdown(
+            f"**Pulse pressure** · {values['pulse_pressure']} mmHg  \n"
+            f"**Activity-to-screen ratio** · {values['activity_to_screen_ratio']:.4f}"
+        )
+        st.caption(
+            "Pulse pressure is systolic minus diastolic pressure. "
+            "The ratio divides weekly activity minutes by weekly screen minutes."
+        )
+
+        rows = []
+        for heading, fields in GROUPS:
+            for key, label in fields:
+                value = values[key]
+                if isinstance(value, bool):
+                    value = "Yes" if value else "No"
+                rows.append((heading, label, str(value)))
+
+        st.table(pd.DataFrame(rows, columns=["Group", "Input", "Submitted value"]))
 
 
 def render_predict():
     if "age" not in st.session_state:
         load_profile(SAMPLE_A)
 
-    sample_a, sample_b, _ = st.columns([1, 1, 5])
-    sample_a.button("Load sample A", on_click=load_profile, args=(SAMPLE_A,))
-    sample_b.button("Load sample B", on_click=load_profile, args=(SAMPLE_B,))
+    left, right, _ = st.columns([1, 1, 3])
+    left.button("Load sample A", on_click=load_profile, args=(SAMPLE_A,))
+    right.button("Load sample B", on_click=load_profile, args=(SAMPLE_B,))
 
     with st.form("sample_profile"):
         for column, (heading, fields) in zip(st.columns(4), GROUPS):
             with column:
                 st.markdown(
-                    f'<div class="form-heading">{heading}</div>',
+                    f'<div class="group-title">{heading}</div>',
                     unsafe_allow_html=True,
                 )
                 for key, label in fields:
@@ -207,163 +326,135 @@ def render_predict():
                         )
                         st.number_input(label, min_value=minimum, value=None, key=key)
 
-        action, result = st.columns([1, 3])
-        with action:
-            submitted = st.form_submit_button("Predict sample class", type="primary")
-        with result:
-            result_message = st.empty()
+        submitted = st.form_submit_button("Predict sample class", type="primary")
+        result_panel = st.empty()
 
+    error = None
     if submitted:
         st.session_state.pop("submitted_result", None)
         profile = {key: st.session_state[key] for key in SAMPLE_A}
+
         if any(value is None for value in profile.values()):
-            result_message.error("Complete all fields before predicting.")
-            return
-        if profile["systolic_bp"] < profile["diastolic_bp"]:
-            result_message.error("Systolic BP must be at least as high as diastolic BP.")
-            return
+            error = "Complete all fields before predicting."
+        elif profile["systolic_bp"] < profile["diastolic_bp"]:
+            error = "Systolic BP must be at least as high as diastolic BP."
+        else:
+            try:
+                model, columns = load_model()
+            except FileNotFoundError:
+                error = "Place both model export files beside app.py."
+            else:
+                values = prepare_profile(profile)
+                row = pd.DataFrame([values], columns=columns)
+                prediction = int(model.predict(row)[0])
+                st.session_state["submitted_result"] = (prediction, values)
 
-        try:
-            model, columns = load_model()
-        except FileNotFoundError:
-            result_message.error("Place both model export files beside app.py.")
-            return
-
-        values = prepare_profile(profile)
-        row = pd.DataFrame([values], columns=columns)
-        prediction = int(model.predict(row)[0])
-        st.session_state["submitted_result"] = (prediction, values)
-
-    submitted_result = st.session_state.get("submitted_result")
-    if submitted_result is None:
-        result_message.info("Select Predict sample class to see the result.")
-        return
-
-    prediction, values = submitted_result
-    if prediction == 1:
-        result_message.warning("**Prediction · Diabetes-positive class (Class 1)**")
+    result = st.session_state.get("submitted_result")
+    if error:
+        style, message = "error", error
+    elif result is None:
+        style, message = "", "Select Predict sample class to see the result."
+    elif result[0] == 1:
+        style, message = "positive", "Prediction · Diabetes-positive class (Class 1)"
     else:
-        result_message.success("**Prediction · Diabetes-negative class (Class 0)**")
+        style, message = "negative", "Prediction · Diabetes-negative class (Class 0)"
 
-    with st.expander("See submitted inputs and calculated features"):
-        pressure, ratio = st.columns(2)
-        pressure.metric("Pulse pressure", f"{values['pulse_pressure']} mmHg")
-        ratio.metric("Activity-to-screen ratio", f"{values['activity_to_screen_ratio']:.4f}")
-        st.caption(
-            "Pulse pressure is systolic minus diastolic pressure. "
-            "The ratio is weekly activity minutes divided by weekly screen minutes."
-        )
+    result_panel.markdown(
+        f'<div class="result-card {style}">{message}</div>',
+        unsafe_allow_html=True,
+    )
 
-        for column, (heading, fields) in zip(st.columns(4), GROUPS):
-            with column:
-                st.markdown(f"**{heading}**")
-                for key, label in fields:
-                    value = values[key]
-                    if isinstance(value, bool):
-                        value = "Yes" if value else "No"
-                    st.write(f"{label} · {value}")
+    if result is not None:
+        render_summary(result[1])
 
 
 def render_results():
     st.subheader("Python model comparison")
-
-    tree, baseline, difference = st.columns(3)
-    tree.metric("Decision Tree test accuracy", "95.21%")
-    baseline.metric("Majority-class test accuracy", "60.22%")
-    difference.metric("Accuracy gain over baseline", "34.99 pts")
-
+    st.markdown(
+        "**Decision Tree accuracy** · 95.21%  \n"
+        "**Majority-class baseline** · 60.22%  \n"
+        "**Accuracy gain** · 34.99 percentage points"
+    )
     st.caption(
-        "The baseline predicted Class 1 for every test record because Class 1 "
-        "was the most common label in the training set."
+        "The baseline predicted Class 1 for every held-out record because "
+        "Class 1 was the most common training label."
     )
     st.table(MODEL_RESULTS.apply(lambda column: column.map("{:.2f}%".format)))
 
-    comparison = MODEL_RESULTS[["Accuracy"]].copy()
-    comparison.loc["Majority-class baseline", "Accuracy"] = 60.22
+    accuracy = MODEL_RESULTS[["Accuracy"]].copy()
+    accuracy.loc["Majority-class baseline", "Accuracy"] = 60.22
     st.markdown("**Holdout accuracy (%)**")
-    st.bar_chart(comparison)
+    st.bar_chart(accuracy)
 
-    matrix_column, tuning_column = st.columns(2)
-    with matrix_column:
-        st.subheader("Decision Tree confusion matrix")
-        matrix = pd.DataFrame(
-            [[17339, 1209], [1023, 27056]],
-            index=["Recorded Class 0", "Recorded Class 1"],
-            columns=["Predicted Class 0", "Predicted Class 1"],
-        )
-        st.table(matrix.apply(lambda column: column.map("{:,}".format)))
-        st.caption(
-            "The tree missed 1,023 positive-labeled records and incorrectly "
-            "flagged 1,209 negative-labeled records."
-        )
+    st.subheader("Decision Tree confusion matrix")
+    matrix = pd.DataFrame(
+        [[17339, 1209], [1023, 27056]],
+        index=["Recorded Class 0", "Recorded Class 1"],
+        columns=["Predicted Class 0", "Predicted Class 1"],
+    )
+    st.table(matrix.apply(lambda column: column.map("{:,}".format)))
+    st.caption(
+        "The tree missed 1,023 positive-labeled records and incorrectly "
+        "flagged 1,209 negative-labeled records."
+    )
 
-    with tuning_column:
-        st.subheader("Decision Tree tuning")
-        st.write(
-            "GridSearchCV used three stratified folds within the training set "
-            "to compare six combinations of maximum depth and minimum leaf size."
-        )
-        st.write(
-            "The selected settings were unlimited depth and one record minimum "
-            "per leaf. The validation F1 was 95.96%. Holdout accuracy stayed "
-            "at 95.21%."
-        )
+    st.subheader("Decision Tree tuning")
+    st.write(
+        "GridSearchCV compared six combinations of maximum depth and minimum "
+        "leaf size using three stratified folds within the training set. "
+        "It selected unlimited depth and a minimum leaf size of one record. "
+        "Validation F1 was 95.96%, and holdout accuracy stayed at 95.21%."
+    )
 
     st.subheader("Decision Tree feature importance")
-    st.bar_chart(FEATURE_IMPORTANCE.to_frame())
-    st.caption(
-        "The chart shows the ten highest overall feature importance values. "
-        "HbA1c contributed most to the fitted tree’s splits. The values "
-        "summarize the fitted model across profiles."
-    )
+    st.caption("The ten highest feature importance values for the fitted tree.")
+    for label, importance in FEATURE_IMPORTANCE.items():
+        st.markdown(f"**{label}** · {importance:.2f}%")
+        st.progress(float(importance) / 100)
 
 
 def render_about():
     st.subheader("Project purpose")
     st.write(
         "This CDS 4003 project compared three classifiers for predicting the "
-        "recorded binary diabetes label in a synthetic dataset. The deployed "
-        "demo uses the Decision Tree, which achieved the highest accuracy "
-        "in both Python and Altair AI Studio."
+        "recorded diabetes label in a synthetic dataset. The demo uses the "
+        "Decision Tree, which achieved the highest accuracy in Python and "
+        "Altair AI Studio."
     )
 
     st.subheader("Project workflow")
-    steps = pd.DataFrame(
-        [
-            ("Data cleaning", "Filtered records, filled missing values, and standardized labels."),
-            ("Feature engineering", "Calculated pulse pressure, activity-to-screen ratio, and post-meal glucose change."),
-            ("Model development", "Trained Decision Tree, Logistic Regression, and KNN."),
-            ("Evaluation", "Compared holdout performance and tuned the Python Decision Tree."),
-            ("Deployment", "Connected the GitHub repository to Streamlit Community Cloud."),
-        ],
-        columns=["Step", "What we did"],
-    ).set_index("Step")
-    st.table(steps)
+    st.markdown(
+        "1. **Clean the data.** Filter records, fill missing values, and standardize labels.\n"
+        "2. **Calculate new features.** Create pulse pressure, the activity-to-screen ratio, "
+        "and post-meal glucose change.\n"
+        "3. **Train and evaluate.** Compare Decision Tree, Logistic Regression, and KNN "
+        "on held-out records and tune the Python Decision Tree.\n"
+        "4. **Deploy.** Connect the GitHub repository to Streamlit Community Cloud."
+    )
 
     st.subheader("Limitations")
     st.write(
-        "The dataset is synthetic, and the app is an educational prototype "
-        "for fictional profiles. Some records matched across the Python "
-        "training and test sets, which may make the reported scores optimistic. "
-        "The model also requires glucose and HbA1c readings."
+        "The app is an educational prototype trained on synthetic data. Some records "
+        "matched across the Python training and test sets, which may make the reported "
+        "scores optimistic. The model requires glucose and HbA1c readings."
     )
 
     st.subheader("Project links")
-    st.markdown(f"[Kaggle dataset]({DATASET_URL}) · [GitHub repository]({REPOSITORY_URL})")
+    st.markdown(f"[Kaggle dataset]({DATASET_URL})  \n[GitHub repository]({REPOSITORY_URL})")
 
 
 def main():
     st.set_page_config(page_title="Diabetes Classification Demo", layout="wide")
-    render_header()
+    st.markdown(HEADER, unsafe_allow_html=True)
 
-    predict, results, about = st.tabs(
+    predict_tab, results_tab, about_tab = st.tabs(
         ["Predict", "Model Results", "About the Project"]
     )
-    with predict:
+    with predict_tab:
         render_predict()
-    with results:
+    with results_tab:
         render_results()
-    with about:
+    with about_tab:
         render_about()
 
 
