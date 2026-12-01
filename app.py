@@ -15,34 +15,34 @@ DATASET_URL = (
 )
 REPO_URL = "https://github.com/H00532943-Afra/diabetes-decision-tree-demo"
 
-GROUPS = (
-    ("Profile", {
+GROUPS = {
+    "Profile": {
         "age": "Age",
         "bmi": "BMI",
         "waist_to_hip_ratio": "Waist-to-hip ratio",
         "smoking_status": "Smoking status",
         "alcohol_consumption_per_week": "Alcohol per week",
-    }),
-    ("Daily habits", {
+    },
+    "Daily habits": {
         "physical_activity_minutes_per_week": "Activity (min/week)",
         "diet_score": "Diet score",
         "sleep_hours_per_day": "Sleep (hours/day)",
         "screen_time_hours_per_day": "Screen time (hours/day)",
-    }),
-    ("Measurements", {
+    },
+    "Measurements": {
         "systolic_bp": "Systolic BP",
         "diastolic_bp": "Diastolic BP",
         "heart_rate": "Heart rate",
         "glucose_fasting": "Fasting glucose",
         "glucose_postprandial": "Post-meal glucose",
-    }),
-    ("Lab & history", {
+    },
+    "Lab & history": {
         "hba1c": "HbA1c (%)",
         "family_history_diabetes": "Diabetes family history",
         "hypertension_history": "Hypertension history",
         "cardiovascular_history": "Cardiovascular history",
-    }),
-)
+    },
+}
 
 SAMPLE_A = {
     "age": 50,
@@ -83,11 +83,14 @@ SAMPLE_B = {
     "hba1c": 8.18,
 }
 
-METRICS = ("Accuracy", "Precision", "Recall", "F1")
-SCORES = (
-    ("Decision Tree", (95.21, 95.72, 96.36, 96.04)),
-    ("KNN", (90.29, 92.57, 91.20, 91.88)),
-    ("Logistic Regression", (86.13, 87.58, 89.69, 88.62)),
+SCORES = pd.DataFrame(
+    [
+        (95.21, 95.72, 96.36, 96.04),
+        (90.29, 92.57, 91.20, 91.88),
+        (86.13, 87.58, 89.69, 88.62),
+    ],
+    index=pd.Index(["Decision Tree", "KNN", "Logistic Regression"], name="Model"),
+    columns=["Accuracy", "Precision", "Recall", "F1"],
 )
 
 OUTCOMES = {
@@ -97,24 +100,22 @@ OUTCOMES = {
     "False negative": 1_023,
 }
 
-FEATURE_IMPORTANCE = (
-    ("HbA1c", 71.6086),
-    ("Fasting glucose", 4.3538),
-    ("BMI", 2.2135),
-    ("Weekly physical activity", 1.9983),
-    ("Post-meal glucose", 1.9033),
-    ("Diet score", 1.8522),
-    ("Heart rate", 1.6838),
-    ("Pulse pressure", 1.6830),
-    ("Diastolic BP", 1.6542),
-    ("Activity-to-screen ratio", 1.6166),
-)
+FEATURE_IMPORTANCE = {
+    "HbA1c": 71.6086,
+    "Fasting glucose": 4.3538,
+    "BMI": 2.2135,
+    "Weekly physical activity": 1.9983,
+    "Post-meal glucose": 1.9033,
+    "Diet score": 1.8522,
+    "Heart rate": 1.6838,
+    "Pulse pressure": 1.6830,
+    "Diastolic BP": 1.6542,
+    "Activity-to-screen ratio": 1.6166,
+}
 
 STYLES = """
 <style>
-[data-testid="stAppViewContainer"] {
-    background: #f3f7fc;
-}
+[data-testid="stAppViewContainer"] { background: #f3f7fc; }
 .block-container {
     max-width: 1700px;
     padding: 4.25rem clamp(1rem, 3vw, 3rem) 2rem;
@@ -123,30 +124,43 @@ STYLES = """
 .demo-banner {
     background: linear-gradient(115deg, #112844, #1c4e75);
     border-radius: 18px;
-    padding: clamp(1rem, 2vw, 1.65rem);
-    margin-bottom: .85rem;
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    margin-bottom: 1rem;
+}
+.demo-banner .active-page {
+    color: #bfe3ff;
+    margin: 0 0 .65rem;
+    font-size: .85rem;
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }
 .demo-banner h1 {
-    color: #fff;
+    color: white;
     font-size: clamp(1.5rem, 3vw, 2.35rem);
     line-height: 1.2;
     margin: 0;
     padding: 0;
 }
-.demo-banner p {
-    color: #e3effb;
-    line-height: 1.5;
-    margin: .45rem 0 0;
+.demo-banner p { color: #e3effb; margin: .55rem 0 0; line-height: 1.5; }
+[data-testid="stSidebar"] [data-testid="stButton"] button {
+    justify-content: flex-start;
+    text-align: left;
+    padding: .65rem .85rem;
+    border-radius: 10px;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] {
+    background: #195e96;
+    border-color: #195e96;
+    color: #fff;
 }
 [data-testid="stForm"] {
-    background: #fff;
+    background: white;
     border: 1px solid #d6e3f0;
     border-radius: 16px;
     padding: clamp(.85rem, 1.5vw, 1.4rem);
 }
-[data-testid="stForm"] [data-testid="stVerticalBlock"] {
-    gap: .65rem;
-}
+[data-testid="stForm"] [data-testid="stVerticalBlock"] { gap: .65rem; }
 [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -156,9 +170,7 @@ STYLES = """
     min-width: 0 !important;
     width: 100% !important;
 }
-.group-heading {
-    padding-bottom: .85rem;
-}
+.group-heading { padding-bottom: .85rem; }
 .group-title {
     background: #eaf3fc;
     color: #194568;
@@ -177,7 +189,7 @@ STYLES = """
 [data-testid="stFormSubmitButton"] button {
     background: #195e96;
     border-color: #195e96;
-    color: #fff;
+    color: white;
     border-radius: 8px;
 }
 .result-card {
@@ -208,118 +220,61 @@ STYLES = """
 .project-page {
     max-width: 1160px;
     margin: .85rem auto 1.75rem;
-    color: #26334b;
     display: grid;
     gap: 1.65rem;
+    color: #26334b;
     overflow-wrap: anywhere;
 }
-.project-page h2,
-.project-page h3,
-.project-page h4 {
+.project-page h2, .project-page h3 {
     color: #24314c;
-    padding: 0;
     margin: 0;
+    padding: 0;
     line-height: 1.25;
 }
-.project-page h2 {font-size: clamp(1.55rem, 3vw, 2.15rem);}
-.project-page h3 {font-size: 1.2rem;}
-.project-page h4 {font-size: 1rem;}
-.project-page p {
-    color: #4b5971;
-    margin: .6rem 0 0;
-    line-height: 1.6;
-}
-.page-intro {
-    border-bottom: 1px solid #cbd6e8;
-    padding: .45rem 0 1.25rem;
-}
-.score-grid,
-.detail-grid,
-.workflow-grid {
-    display: grid;
-    gap: 1.1rem;
-}
-.score-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.detail-grid,
-.workflow-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.score-card,
-.detail-card,
-.workflow-card {
+.project-page h3 { font-size: 1.2rem; }
+.project-page p { color: #4b5971; margin: .6rem 0 0; line-height: 1.6; }
+.page-intro { border-bottom: 1px solid #cbd6e8; padding-bottom: 1.15rem; }
+.score-grid, .detail-grid { display: grid; gap: 1.1rem; }
+.score-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.detail-card {
     min-width: 0;
-    background: #fff;
+    background: white;
     border: 1px solid #dce3f0;
     border-radius: 14px;
     padding: clamp(1rem, 2vw, 1.35rem);
 }
-.score-card.selected {
-    border-top: 4px solid #5946a0;
-    background: #f7f4ff;
-}
-.score-card dl {
+.detail-card.selected { border-top: 4px solid #5946a0; background: #f7f4ff; }
+.score-grid dl {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .85rem;
     margin: .95rem 0 0;
 }
-.score-card dt {
-    color: #4b5971;
-    font-size: .9rem;
-}
-.score-card dd {
+.score-grid dt { color: #4b5971; font-size: .9rem; }
+.score-grid dd {
     color: #3d316c;
     font-size: clamp(1.05rem, 2vw, 1.42rem);
     font-weight: 700;
     margin: .15rem 0 0;
-    font-variant-numeric: tabular-nums;
 }
-.section-title {
-    margin-bottom: .9rem !important;
-}
-.matrix {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: .3rem;
-    table-layout: fixed;
-    margin: .75rem 0 .35rem;
-}
-.matrix th,
-.matrix td {
-    padding: .45rem .25rem;
-    text-align: center;
-    line-height: 1.35;
-    font-size: .88rem;
-}
-.matrix td {
-    background: #f7edf0;
-    color: #753d4e;
-    border-radius: 6px;
-    font-weight: 700;
-}
-.matrix td.correct {
-    background: #eeebfa;
-    color: #483480;
-}
+.matrix { width: 100%; table-layout: fixed; margin: .75rem 0 .35rem; }
+.matrix th, .matrix td { padding: .45rem .25rem; text-align: center; font-size: .88rem; }
+.matrix td { background: #f7edf0; color: #753d4e; font-weight: 700; }
+.matrix td.correct { background: #eeebfa; color: #483480; }
 .importance-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: .35rem .75rem;
-    margin-top: .8rem;
+    margin: .85rem 0;
 }
 .importance-row progress {
     grid-column: 1 / -1;
     width: 100%;
-    height: .55rem;
+    height: .6rem;
     accent-color: #6955b1;
 }
-.project-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-}
+.project-links { display: flex; flex-wrap: wrap; gap: .75rem; }
 .project-links a {
     display: inline-block;
     padding: .55rem .9rem;
@@ -335,9 +290,7 @@ STYLES = """
     }
 }
 @container (max-width: 680px) {
-    .score-grid, .detail-grid, .workflow-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    .score-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @container (max-width: 480px) {
     [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
@@ -345,18 +298,13 @@ STYLES = """
     }
 }
 </style>
-<header class="demo-banner">
-<h1>Diabetes Classification Demo</h1>
-<p>Decision Tree · CDS 4003 student project · Use fictional profiles only.</p>
-</header>
 """
 
 
 @st.cache_resource
 def load_model():
-    metadata = json.loads(
-        (ROOT / "diabetes_model_metadata.json").read_text(encoding="utf-8")
-    )
+    metadata_path = ROOT / "diabetes_model_metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     model = joblib.load(ROOT / "diabetes_model.joblib")
     return model, metadata["prepared_input_columns"]
 
@@ -370,7 +318,6 @@ def load_profile(profile):
 def prepare_profile(profile):
     values = dict(profile)
     values["pulse_pressure"] = profile["systolic_bp"] - profile["diastolic_bp"]
-
     weekly_screen_minutes = profile["screen_time_hours_per_day"] * 7 * 60
     values["activity_to_screen_ratio"] = (
         profile["physical_activity_minutes_per_week"] / weekly_screen_minutes
@@ -390,7 +337,7 @@ def render_summary(values):
         )
 
         rows = []
-        for heading, fields in GROUPS:
+        for heading, fields in GROUPS.items():
             for key, label in fields.items():
                 value = values[key]
                 if isinstance(value, bool):
@@ -411,7 +358,7 @@ def render_predict():
     right.button("Load sample B", on_click=load_profile, args=(SAMPLE_B,))
 
     with st.form("sample_profile"):
-        for column, (heading, fields) in zip(st.columns(4), GROUPS):
+        for column, (heading, fields) in zip(st.columns(4), GROUPS.items()):
             with column:
                 st.markdown(
                     f'<div class="group-heading">'
@@ -425,7 +372,10 @@ def render_predict():
                     elif isinstance(default, bool):
                         st.checkbox(label, key=key)
                     else:
-                        minimum = 0.1 if key == "screen_time_hours_per_day" else type(default)(0)
+                        minimum = (
+                            0.1 if key == "screen_time_hours_per_day"
+                            else type(default)(0)
+                        )
                         st.number_input(label, min_value=minimum, value=None, key=key)
 
         submitted = st.form_submit_button("Predict sample class", type="primary")
@@ -471,17 +421,14 @@ def render_predict():
 
 
 def render_results():
-    score_cards = []
-    for model, scores in SCORES:
-        style = "score-card selected" if model == "Decision Tree" else "score-card"
+    cards = []
+    for model, scores in SCORES.iterrows():
+        style = "detail-card selected" if model == "Decision Tree" else "detail-card"
         metrics = "".join(
-            f"<div><dt>{name}</dt><dd>{value:.2f}%</dd></div>"
-            for name, value in zip(METRICS, scores)
+            f"<div><dt>{metric}</dt><dd>{value:.2f}%</dd></div>"
+            for metric, value in scores.items()
         )
-        score_cards.append(
-            f'<article class="{style}"><h3>{model}</h3><dl>{metrics}</dl></article>'
-        )
-    cards = "".join(score_cards)
+        cards.append(f'<article class="{style}"><h3>{model}</h3><dl>{metrics}</dl></article>')
 
     tn = OUTCOMES["True negative"]
     tp = OUTCOMES["True positive"]
@@ -490,32 +437,26 @@ def render_results():
 
     st.markdown(
         '<div class="project-page">'
-        '<section class="page-intro">'
-        '<h2>Python test results</h2>'
+        '<section class="page-intro"><h2>Python test results</h2>'
         '<p>Decision Tree led the three models on accuracy, precision, recall, and F1.</p>'
         '</section>'
-        f'<section class="score-grid">{cards}</section>'
+        f'<section class="score-grid">{"".join(cards)}</section>'
         '<section class="detail-grid">'
-        '<article class="detail-card">'
-        '<h3>Decision Tree confusion matrix</h3>'
+        '<article class="detail-card"><h3>Decision Tree confusion matrix</h3>'
         '<table class="matrix" aria-label="Decision Tree confusion matrix">'
-        '<thead><tr><th scope="col">Recorded class</th>'
-        '<th scope="col">Predicted 0</th><th scope="col">Predicted 1</th></tr></thead>'
-        '<tbody><tr><th scope="row">Class 0</th>'
-        f'<td class="correct">{tn:,}</td><td>{fp:,}</td></tr>'
-        '<tr><th scope="row">Class 1</th>'
-        f'<td>{fn:,}</td><td class="correct">{tp:,}</td></tr></tbody></table>'
+        '<thead><tr><th scope="col">Recorded class</th><th scope="col">Predicted 0</th>'
+        '<th scope="col">Predicted 1</th></tr></thead><tbody>'
+        f'<tr><th scope="row">Class 0</th><td class="correct">{tn:,}</td><td>{fp:,}</td></tr>'
+        f'<tr><th scope="row">Class 1</th><td>{fn:,}</td><td class="correct">{tp:,}</td></tr>'
+        '</tbody></table>'
         f'<p>The tree missed {fn:,} positive-labeled records and flagged {fp:,} '
-        'negative-labeled records.</p>'
-        '</article>'
-        '<article class="detail-card">'
-        '<h3>Decision Tree tuning</h3>'
-        '<p>GridSearchCV tested six combinations of maximum depth and minimum leaf '
-        'size using three stratified folds within the training set.</p>'
+        'negative-labeled records.</p></article>'
+        '<article class="detail-card"><h3>Decision Tree tuning</h3>'
+        '<p>GridSearchCV tested six combinations of maximum depth and minimum leaf size '
+        'using three stratified folds within the training set.</p>'
         '<p>It selected unlimited depth and a minimum of one record per leaf. '
         'Validation F1 was <strong>95.96%</strong>. Test accuracy stayed at '
-        '<strong>95.21%</strong>.</p>'
-        '</article>'
+        '<strong>95.21%</strong>.</p></article>'
         '</section></div>',
         unsafe_allow_html=True,
     )
@@ -523,28 +464,18 @@ def render_results():
 
 def render_visuals():
     st.subheader("Compare model results")
-
-    metric = st.selectbox(
-        "Choose a test metric",
-        METRICS,
-        index=METRICS.index(st.session_state.get("saved_visual_metric", "Accuracy")),
-    )
+    metrics = list(SCORES.columns)
+    saved_metric = st.session_state.get("saved_visual_metric", "Accuracy")
+    metric = st.selectbox("Choose a test metric", metrics, index=metrics.index(saved_metric))
     st.session_state["saved_visual_metric"] = metric
-    metric_index = METRICS.index(metric)
-    comparison = pd.DataFrame(
-        {
-            "Model": [model for model, _ in SCORES],
-            f"{metric} (%)": [scores[metric_index] for _, scores in SCORES],
-        }
-    ).set_index("Model")
+
+    comparison = SCORES[[metric]].rename(columns={metric: f"{metric} (%)"})
     st.bar_chart(comparison, height=300)
 
     st.divider()
     st.subheader("Decision Tree test outcomes")
-    outcomes = pd.DataFrame(
-        {"Outcome": list(OUTCOMES), "Test records": list(OUTCOMES.values())}
-    ).set_index("Outcome")
-    st.bar_chart(outcomes, height=300)
+    counts = pd.Series(OUTCOMES, name="Test records").rename_axis("Outcome")
+    st.bar_chart(counts.to_frame(), height=300)
     st.caption(
         "False positives are negative-labeled records predicted as positive. "
         "False negatives are positive-labeled records predicted as negative."
@@ -552,16 +483,13 @@ def render_visuals():
 
     st.divider()
     st.subheader("Decision Tree feature importance")
-    importance_rows = "".join(
-        f'<div class="importance-row"><span>{label}</span>'
-        f'<strong>{value:.2f}%</strong>'
-        f'<progress max="100" value="{value}" aria-label="{label}"></progress></div>'
-        for label, value in FEATURE_IMPORTANCE
+    rows = "".join(
+        f'<div class="importance-row"><span>{feature}</span><strong>{value:.2f}%</strong>'
+        f'<progress max="100" value="{value}" aria-label="{feature}"></progress></div>'
+        for feature, value in FEATURE_IMPORTANCE.items()
     )
     st.markdown(
-        '<section class="project-page"><div class="detail-card">'
-        f"{importance_rows}"
-        "</div></section>",
+        f'<section class="project-page"><div class="detail-card">{rows}</div></section>',
         unsafe_allow_html=True,
     )
 
@@ -569,39 +497,36 @@ def render_visuals():
 def render_about():
     st.markdown(
         '<div class="project-page">'
-        '<section class="page-intro">'
-        '<h2>About the diabetes project</h2>'
+        '<section class="page-intro"><h2>About the diabetes project</h2>'
         '<p>For CDS 4003, we compared Decision Tree, Logistic Regression, and KNN '
         'on a synthetic diabetes dataset. We deployed the Decision Tree because it '
-        'achieved the highest accuracy in Python and Altair AI Studio.</p>'
-        '</section>'
-        '<section><h3 class="section-title">Project workflow</h3>'
-        '<div class="workflow-grid">'
-        '<article class="workflow-card"><h4>Data cleaning</h4>'
-        '<p>We filtered records, filled missing values, and standardized category labels.</p>'
-        '</article>'
-        '<article class="workflow-card"><h4>Feature engineering</h4>'
-        '<p>We calculated pulse pressure, activity-to-screen ratio, and post-meal glucose change.</p>'
-        '</article>'
-        '<article class="workflow-card"><h4>Model evaluation</h4>'
-        '<p>We compared the three classifiers on held-out records and tuned the Python Decision Tree.</p>'
-        '</article>'
-        '<article class="workflow-card"><h4>Deployment</h4>'
+        'achieved the highest accuracy in Python and Altair AI Studio.</p></section>'
+        '<h3>Project workflow</h3>'
+        '<section class="detail-grid">'
+        '<article class="detail-card"><h3>Data cleaning</h3>'
+        '<p>We filtered records, filled missing values, and standardized category labels.</p></article>'
+        '<article class="detail-card"><h3>Feature engineering</h3>'
+        '<p>We calculated pulse pressure, activity-to-screen ratio, and post-meal glucose change.</p></article>'
+        '<article class="detail-card"><h3>Model evaluation</h3>'
+        '<p>We compared the three classifiers on held-out records and tuned the Python Decision Tree.</p></article>'
+        '<article class="detail-card"><h3>Deployment</h3>'
         '<p>We connected the GitHub repository to Streamlit Community Cloud. The app '
-        'uses the trained Decision Tree to classify fictional profiles.</p>'
-        '</article>'
-        '</div></section>'
+        'uses the trained Decision Tree to classify fictional profiles.</p></article>'
+        '</section>'
         '<section class="detail-card"><h3>Limitations</h3>'
         '<p>The model was trained on synthetic data, and the demo is for educational use. '
         'Some records matched across the Python training and test sets, which may make '
-        'the test scores optimistic. The deployed model requires glucose and HbA1c readings.</p>'
-        '</section>'
+        'the test scores optimistic. The deployed model requires glucose and HbA1c readings.</p></section>'
         '<nav class="project-links" aria-label="Project links">'
         f'<a href="{DATASET_URL}">Kaggle dataset</a>'
         f'<a href="{REPO_URL}">GitHub repository</a>'
         '</nav></div>',
         unsafe_allow_html=True,
     )
+
+
+def select_page(page_name):
+    st.session_state["current_page"] = page_name
 
 
 def main():
@@ -612,18 +537,39 @@ def main():
     )
 
     pages = {
-        "Predict": render_predict,
-        "Model Results": render_results,
-        "Visuals": render_visuals,
-        "About the Project": render_about,
+        "Predict": ("🧪", render_predict),
+        "Model Results": ("📋", render_results),
+        "Visuals": ("📊", render_visuals),
+        "About the Project": ("ℹ️", render_about),
     }
+
+    current_page = st.session_state.get("current_page", "Predict")
+    if current_page not in pages:
+        current_page = "Predict"
 
     with st.sidebar:
         st.markdown("### Diabetes Demo")
-        page = st.radio("Go to page", list(pages), key="current_page")
+        for page_name, (icon, _) in pages.items():
+            st.button(
+                f"{icon}  {page_name}",
+                key=f"nav_{page_name}",
+                type="primary" if page_name == current_page else "secondary",
+                use_container_width=True,
+                on_click=select_page,
+                args=(page_name,),
+            )
 
-    st.markdown(STYLES, unsafe_allow_html=True)
-    pages[page]()
+    st.markdown(
+        STYLES.strip()
+        + '<header class="demo-banner">'
+        + f'<p class="active-page">{current_page}</p>'
+        + '<h1>Diabetes Classification Demo</h1>'
+        + '<p>Decision Tree · CDS 4003 student project · Use fictional profiles only.</p>'
+        + '</header>',
+        unsafe_allow_html=True,
+    )
+    _, render_page = pages[current_page]
+    render_page()
 
 
 if __name__ == "__main__":
