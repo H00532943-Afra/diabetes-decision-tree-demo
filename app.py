@@ -90,6 +90,13 @@ SCORES = (
     ("Logistic Regression", (86.13, 87.58, 89.69, 88.62)),
 )
 
+OUTCOMES = {
+    "True negative": 17_339,
+    "True positive": 27_056,
+    "False positive": 1_209,
+    "False negative": 1_023,
+}
+
 FEATURE_IMPORTANCE = (
     ("HbA1c", 71.6086),
     ("Fasting glucose", 4.3538),
@@ -111,6 +118,7 @@ STYLES = """
 .block-container {
     max-width: 1700px;
     padding: 4.25rem clamp(1rem, 3vw, 3rem) 2rem;
+    container-type: inline-size;
 }
 .demo-banner {
     background: linear-gradient(115deg, #112844, #1c4e75);
@@ -130,13 +138,6 @@ STYLES = """
     line-height: 1.5;
     margin: .45rem 0 0;
 }
-[data-testid="stTabs"] [role="tablist"] {
-    flex-wrap: wrap;
-    row-gap: .3rem;
-}
-[data-testid="stTabs"] [role="tab"] {
-    white-space: normal;
-}
 [data-testid="stForm"] {
     background: #fff;
     border: 1px solid #d6e3f0;
@@ -155,6 +156,9 @@ STYLES = """
     min-width: 0 !important;
     width: 100% !important;
 }
+.group-heading {
+    padding-bottom: .85rem;
+}
 .group-title {
     background: #eaf3fc;
     color: #194568;
@@ -162,9 +166,6 @@ STYLES = """
     border-radius: 8px;
     padding: .55rem .75rem;
     line-height: 1.35;
-}
-.group-heading {
-    padding-bottom: .85rem;
 }
 [data-testid="stForm"] [data-testid="stWidgetLabel"] p,
 [data-testid="stForm"] [data-testid="stCheckbox"] p {
@@ -204,8 +205,6 @@ STYLES = """
     border-color: #efc1c1;
     color: #812f2f;
 }
-
-/* Results and About */
 .project-page {
     max-width: 1160px;
     margin: .85rem auto 1.75rem;
@@ -240,9 +239,13 @@ STYLES = """
     display: grid;
     gap: 1.1rem;
 }
-.score-grid {grid-template-columns: repeat(3, minmax(0, 1fr));}
+.score-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .detail-grid,
-.workflow-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}
+.workflow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .score-card,
 .detail-card,
 .workflow-card {
@@ -265,7 +268,6 @@ STYLES = """
 .score-card dt {
     color: #4b5971;
     font-size: .9rem;
-    margin: 0;
 }
 .score-card dd {
     color: #3d316c;
@@ -274,7 +276,9 @@ STYLES = """
     margin: .15rem 0 0;
     font-variant-numeric: tabular-nums;
 }
-.section-title {margin-bottom: .9rem !important;}
+.section-title {
+    margin-bottom: .9rem !important;
+}
 .matrix {
     width: 100%;
     border-collapse: separate;
@@ -294,7 +298,6 @@ STYLES = """
     color: #753d4e;
     border-radius: 6px;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
 }
 .matrix td.correct {
     background: #eeebfa;
@@ -326,17 +329,17 @@ STYLES = """
     background: #f7f3ff;
     font-weight: 600;
 }
-@media (max-width: 900px) {
+@container (max-width: 860px) {
     [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-@media (max-width: 720px) {
+@container (max-width: 680px) {
     .score-grid, .detail-grid, .workflow-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 }
-@media (max-width: 575px) {
+@container (max-width: 480px) {
     [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -359,6 +362,7 @@ def load_model():
 
 
 def load_profile(profile):
+    st.session_state["saved_profile"] = dict(profile)
     st.session_state.update(profile)
     st.session_state.pop("submitted_result", None)
 
@@ -366,6 +370,7 @@ def load_profile(profile):
 def prepare_profile(profile):
     values = dict(profile)
     values["pulse_pressure"] = profile["systolic_bp"] - profile["diastolic_bp"]
+
     weekly_screen_minutes = profile["screen_time_hours_per_day"] * 7 * 60
     values["activity_to_screen_ratio"] = (
         profile["physical_activity_minutes_per_week"] / weekly_screen_minutes
@@ -391,12 +396,15 @@ def render_summary(values):
                 if isinstance(value, bool):
                     value = "Yes" if value else "No"
                 rows.append((heading, label, str(value)))
+
         st.table(pd.DataFrame(rows, columns=["Group", "Input", "Submitted value"]))
 
 
 def render_predict():
-    if "age" not in st.session_state:
-        load_profile(SAMPLE_A)
+    saved_profile = st.session_state.get("saved_profile", SAMPLE_A)
+    for key, value in saved_profile.items():
+        if key not in st.session_state:
+            st.session_state[key] = value
 
     left, right, _ = st.columns([1, 1, 3])
     left.button("Load sample A", on_click=load_profile, args=(SAMPLE_A,))
@@ -417,10 +425,7 @@ def render_predict():
                     elif isinstance(default, bool):
                         st.checkbox(label, key=key)
                     else:
-                        minimum = (
-                            0.1 if key == "screen_time_hours_per_day"
-                            else type(default)(0)
-                        )
+                        minimum = 0.1 if key == "screen_time_hours_per_day" else type(default)(0)
                         st.number_input(label, min_value=minimum, value=None, key=key)
 
         submitted = st.form_submit_button("Predict sample class", type="primary")
@@ -430,6 +435,7 @@ def render_predict():
     if submitted:
         st.session_state.pop("submitted_result", None)
         profile = {key: st.session_state[key] for key in SAMPLE_A}
+        st.session_state["saved_profile"] = profile
 
         if any(value is None for value in profile.values()):
             error = "Complete all fields before predicting."
@@ -460,7 +466,6 @@ def render_predict():
         f'<div class="result-card {style}" role="status">{message}</div>',
         unsafe_allow_html=True,
     )
-
     if result is not None:
         render_summary(result[1])
 
@@ -476,13 +481,12 @@ def render_results():
         score_cards.append(
             f'<article class="{style}"><h3>{model}</h3><dl>{metrics}</dl></article>'
         )
+    cards = "".join(score_cards)
 
-    importance_rows = "".join(
-        f'<div class="importance-row"><span>{label}</span>'
-        f'<strong>{value:.2f}%</strong>'
-        f'<progress max="100" value="{value}" aria-label="{label}"></progress></div>'
-        for label, value in FEATURE_IMPORTANCE
-    )
+    tn = OUTCOMES["True negative"]
+    tp = OUTCOMES["True positive"]
+    fp = OUTCOMES["False positive"]
+    fn = OUTCOMES["False negative"]
 
     st.markdown(
         '<div class="project-page">'
@@ -490,7 +494,7 @@ def render_results():
         '<h2>Python test results</h2>'
         '<p>Decision Tree led the three models on accuracy, precision, recall, and F1.</p>'
         '</section>'
-        '<section class="score-grid">' + "".join(score_cards) + '</section>'
+        f'<section class="score-grid">{cards}</section>'
         '<section class="detail-grid">'
         '<article class="detail-card">'
         '<h3>Decision Tree confusion matrix</h3>'
@@ -498,10 +502,10 @@ def render_results():
         '<thead><tr><th scope="col">Recorded class</th>'
         '<th scope="col">Predicted 0</th><th scope="col">Predicted 1</th></tr></thead>'
         '<tbody><tr><th scope="row">Class 0</th>'
-        '<td class="correct">17,339</td><td>1,209</td></tr>'
+        f'<td class="correct">{tn:,}</td><td>{fp:,}</td></tr>'
         '<tr><th scope="row">Class 1</th>'
-        '<td>1,023</td><td class="correct">27,056</td></tr></tbody></table>'
-        '<p>The tree missed 1,023 positive-labeled records and flagged 1,209 '
+        f'<td>{fn:,}</td><td class="correct">{tp:,}</td></tr></tbody></table>'
+        f'<p>The tree missed {fn:,} positive-labeled records and flagged {fp:,} '
         'negative-labeled records.</p>'
         '</article>'
         '<article class="detail-card">'
@@ -512,12 +516,52 @@ def render_results():
         'Validation F1 was <strong>95.96%</strong>. Test accuracy stayed at '
         '<strong>95.21%</strong>.</p>'
         '</article>'
-        '</section>'
-        '<section class="detail-card">'
-        '<h3>Decision Tree feature importance</h3>'
-        '<p>The ten inputs with the highest importance in the fitted tree.</p>'
-        + importance_rows +
         '</section></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_visuals():
+    st.subheader("Compare model results")
+
+    metric = st.selectbox(
+        "Choose a test metric",
+        METRICS,
+        index=METRICS.index(st.session_state.get("saved_visual_metric", "Accuracy")),
+    )
+    st.session_state["saved_visual_metric"] = metric
+    metric_index = METRICS.index(metric)
+    comparison = pd.DataFrame(
+        {
+            "Model": [model for model, _ in SCORES],
+            f"{metric} (%)": [scores[metric_index] for _, scores in SCORES],
+        }
+    ).set_index("Model")
+    st.bar_chart(comparison, height=300)
+
+    st.divider()
+    st.subheader("Decision Tree test outcomes")
+    outcomes = pd.DataFrame(
+        {"Outcome": list(OUTCOMES), "Test records": list(OUTCOMES.values())}
+    ).set_index("Outcome")
+    st.bar_chart(outcomes, height=300)
+    st.caption(
+        "False positives are negative-labeled records predicted as positive. "
+        "False negatives are positive-labeled records predicted as negative."
+    )
+
+    st.divider()
+    st.subheader("Decision Tree feature importance")
+    importance_rows = "".join(
+        f'<div class="importance-row"><span>{label}</span>'
+        f'<strong>{value:.2f}%</strong>'
+        f'<progress max="100" value="{value}" aria-label="{label}"></progress></div>'
+        for label, value in FEATURE_IMPORTANCE
+    )
+    st.markdown(
+        '<section class="project-page"><div class="detail-card">'
+        f"{importance_rows}"
+        "</div></section>",
         unsafe_allow_html=True,
     )
 
@@ -534,14 +578,18 @@ def render_about():
         '<section><h3 class="section-title">Project workflow</h3>'
         '<div class="workflow-grid">'
         '<article class="workflow-card"><h4>Data cleaning</h4>'
-        '<p>We filtered records, filled missing values, and standardized category labels.</p></article>'
+        '<p>We filtered records, filled missing values, and standardized category labels.</p>'
+        '</article>'
         '<article class="workflow-card"><h4>Feature engineering</h4>'
-        '<p>We calculated pulse pressure, activity-to-screen ratio, and post-meal glucose change.</p></article>'
+        '<p>We calculated pulse pressure, activity-to-screen ratio, and post-meal glucose change.</p>'
+        '</article>'
         '<article class="workflow-card"><h4>Model evaluation</h4>'
-        '<p>We compared the three classifiers on held-out records and tuned the Python Decision Tree.</p></article>'
+        '<p>We compared the three classifiers on held-out records and tuned the Python Decision Tree.</p>'
+        '</article>'
         '<article class="workflow-card"><h4>Deployment</h4>'
         '<p>We connected the GitHub repository to Streamlit Community Cloud. The app '
-        'uses the trained Decision Tree to classify fictional profiles.</p></article>'
+        'uses the trained Decision Tree to classify fictional profiles.</p>'
+        '</article>'
         '</div></section>'
         '<section class="detail-card"><h3>Limitations</h3>'
         '<p>The model was trained on synthetic data, and the demo is for educational use. '
@@ -557,18 +605,25 @@ def render_about():
 
 
 def main():
-    st.set_page_config(page_title="Diabetes Classification Demo", layout="wide")
-    st.markdown(STYLES, unsafe_allow_html=True)
-
-    predict_tab, results_tab, about_tab = st.tabs(
-        ["Predict", "Model Results", "About the Project"]
+    st.set_page_config(
+        page_title="Diabetes Classification Demo",
+        layout="wide",
+        initial_sidebar_state="expanded",
     )
-    with predict_tab:
-        render_predict()
-    with results_tab:
-        render_results()
-    with about_tab:
-        render_about()
+
+    pages = {
+        "Predict": render_predict,
+        "Model Results": render_results,
+        "Visuals": render_visuals,
+        "About the Project": render_about,
+    }
+
+    with st.sidebar:
+        st.markdown("### Diabetes Demo")
+        page = st.radio("Go to page", list(pages), key="current_page")
+
+    st.markdown(STYLES, unsafe_allow_html=True)
+    pages[page]()
 
 
 if __name__ == "__main__":
