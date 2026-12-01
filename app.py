@@ -89,10 +89,7 @@ SCORES = pd.DataFrame(
         (90.29, 92.57, 91.20, 91.88),
         (86.13, 87.58, 89.69, 88.62),
     ],
-    index=pd.Index(
-        ["Decision Tree", "KNN", "Logistic Regression"],
-        name="Model",
-    ),
+    index=pd.Index(["Decision Tree", "KNN", "Logistic Regression"], name="Model"),
     columns=["Accuracy", "Precision", "Recall", "F1"],
 )
 
@@ -375,6 +372,7 @@ STYLES = """
     background: #f7f3ff;
     font-weight: 600;
 }
+
 @container (max-width: 860px) {
     [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -421,8 +419,7 @@ def render_summary(values):
     with st.expander("Submitted inputs and calculated features"):
         st.markdown(
             f"**Pulse pressure** · {values['pulse_pressure']} mmHg  \n"
-            f"**Activity-to-screen ratio** · "
-            f"{values['activity_to_screen_ratio']:.4f}"
+            f"**Activity-to-screen ratio** · {values['activity_to_screen_ratio']:.4f}"
         )
         st.caption(
             "Pulse pressure is systolic minus diastolic pressure. "
@@ -652,6 +649,7 @@ def main():
         "Model Results": ("📊", render_results),
         "About the Project": ("ℹ️", render_about),
     }
+
     current_page = st.session_state.get("current_page", "Predict")
     if current_page == "Visuals":
         current_page = "Model Results"
@@ -663,7 +661,7 @@ def main():
         + '<header class="demo-banner">'
         + f'<p class="active-page">{current_page}</p>'
         + '<h1>Diabetes Classification Demo</h1>'
-        + '<p>Decision Tree · CDS 4003 student project · Use fictional profiles only.</p>'
+        + '<p>Decision Tree · CDS 4003 student project</p>'
         + '</header>',
         unsafe_allow_html=True,
     )
