@@ -90,13 +90,6 @@ SCORES = (
     ("Logistic Regression", (86.13, 87.58, 89.69, 88.62)),
 )
 
-OUTCOMES = {
-    "True negative": 17_339,
-    "True positive": 27_056,
-    "False positive": 1_209,
-    "False negative": 1_023,
-}
-
 FEATURE_IMPORTANCE = (
     ("HbA1c", 71.6086),
     ("Fasting glucose", 4.3538),
@@ -162,9 +155,6 @@ STYLES = """
     min-width: 0 !important;
     width: 100% !important;
 }
-.group-heading {
-    padding-bottom: .85rem;
-}
 .group-title {
     background: #eaf3fc;
     color: #194568;
@@ -172,6 +162,9 @@ STYLES = """
     border-radius: 8px;
     padding: .55rem .75rem;
     line-height: 1.35;
+}
+.group-heading {
+    padding-bottom: .85rem;
 }
 [data-testid="stForm"] [data-testid="stWidgetLabel"] p,
 [data-testid="stForm"] [data-testid="stCheckbox"] p {
@@ -211,6 +204,8 @@ STYLES = """
     border-color: #efc1c1;
     color: #812f2f;
 }
+
+/* Results and About */
 .project-page {
     max-width: 1160px;
     margin: .85rem auto 1.75rem;
@@ -396,7 +391,6 @@ def render_summary(values):
                 if isinstance(value, bool):
                     value = "Yes" if value else "No"
                 rows.append((heading, label, str(value)))
-
         st.table(pd.DataFrame(rows, columns=["Group", "Input", "Submitted value"]))
 
 
@@ -466,6 +460,7 @@ def render_predict():
         f'<div class="result-card {style}" role="status">{message}</div>',
         unsafe_allow_html=True,
     )
+
     if result is not None:
         render_summary(result[1])
 
@@ -482,10 +477,12 @@ def render_results():
             f'<article class="{style}"><h3>{model}</h3><dl>{metrics}</dl></article>'
         )
 
-    tn = OUTCOMES["True negative"]
-    tp = OUTCOMES["True positive"]
-    fp = OUTCOMES["False positive"]
-    fn = OUTCOMES["False negative"]
+    importance_rows = "".join(
+        f'<div class="importance-row"><span>{label}</span>'
+        f'<strong>{value:.2f}%</strong>'
+        f'<progress max="100" value="{value}" aria-label="{label}"></progress></div>'
+        for label, value in FEATURE_IMPORTANCE
+    )
 
     st.markdown(
         '<div class="project-page">'
@@ -501,10 +498,10 @@ def render_results():
         '<thead><tr><th scope="col">Recorded class</th>'
         '<th scope="col">Predicted 0</th><th scope="col">Predicted 1</th></tr></thead>'
         '<tbody><tr><th scope="row">Class 0</th>'
-        f'<td class="correct">{tn:,}</td><td>{fp:,}</td></tr>'
+        '<td class="correct">17,339</td><td>1,209</td></tr>'
         '<tr><th scope="row">Class 1</th>'
-        f'<td>{fn:,}</td><td class="correct">{tp:,}</td></tr></tbody></table>'
-        f'<p>The tree missed {fn:,} positive-labeled records and flagged {fp:,} '
+        '<td>1,023</td><td class="correct">27,056</td></tr></tbody></table>'
+        '<p>The tree missed 1,023 positive-labeled records and flagged 1,209 '
         'negative-labeled records.</p>'
         '</article>'
         '<article class="detail-card">'
@@ -515,50 +512,12 @@ def render_results():
         'Validation F1 was <strong>95.96%</strong>. Test accuracy stayed at '
         '<strong>95.21%</strong>.</p>'
         '</article>'
+        '</section>'
+        '<section class="detail-card">'
+        '<h3>Decision Tree feature importance</h3>'
+        '<p>The ten inputs with the highest importance in the fitted tree.</p>'
+        + importance_rows +
         '</section></div>',
-        unsafe_allow_html=True,
-    )
-
-
-def render_visuals():
-    st.subheader("Compare model results")
-
-    metric = st.selectbox("Choose a test metric", METRICS, key="visuals_metric")
-    metric_index = METRICS.index(metric)
-    comparison = pd.DataFrame(
-        {
-            "Model": [model for model, _ in SCORES],
-            f"{metric} (%)": [scores[metric_index] for _, scores in SCORES],
-        }
-    ).set_index("Model")
-    st.bar_chart(comparison, height=300)
-
-    st.divider()
-    st.subheader("Decision Tree test outcomes")
-
-    outcomes = pd.DataFrame(
-        {"Outcome": list(OUTCOMES), "Test records": list(OUTCOMES.values())}
-    ).set_index("Outcome")
-    st.bar_chart(outcomes, height=300)
-    st.caption(
-        "False positives are negative-labeled records predicted as positive. "
-        "False negatives are positive-labeled records predicted as negative."
-    )
-
-    st.divider()
-    st.subheader("Decision Tree feature importance")
-
-    importance_rows = "".join(
-        f'<div class="importance-row"><span>{label}</span>'
-        f'<strong>{value:.2f}%</strong>'
-        f'<progress max="100" value="{value}" aria-label="{label}">'
-        f'</progress></div>'
-        for label, value in FEATURE_IMPORTANCE
-    )
-    st.markdown(
-        '<section class="project-page"><div class="detail-card">'
-        f"{importance_rows}"
-        "</div></section>",
         unsafe_allow_html=True,
     )
 
@@ -601,16 +560,13 @@ def main():
     st.set_page_config(page_title="Diabetes Classification Demo", layout="wide")
     st.markdown(STYLES, unsafe_allow_html=True)
 
-    predict_tab, results_tab, visuals_tab, about_tab = st.tabs(
-        ["Predict", "Model Results", "Visuals", "About the Project"]
+    predict_tab, results_tab, about_tab = st.tabs(
+        ["Predict", "Model Results", "About the Project"]
     )
-
     with predict_tab:
         render_predict()
     with results_tab:
         render_results()
-    with visuals_tab:
-        render_visuals()
     with about_tab:
         render_about()
 
