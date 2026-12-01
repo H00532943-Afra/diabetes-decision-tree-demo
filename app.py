@@ -89,7 +89,10 @@ SCORES = pd.DataFrame(
         (90.29, 92.57, 91.20, 91.88),
         (86.13, 87.58, 89.69, 88.62),
     ],
-    index=pd.Index(["Decision Tree", "KNN", "Logistic Regression"], name="Model"),
+    index=pd.Index(
+        ["Decision Tree", "KNN", "Logistic Regression"],
+        name="Model",
+    ),
     columns=["Accuracy", "Precision", "Recall", "F1"],
 )
 
@@ -116,11 +119,54 @@ FEATURE_IMPORTANCE = {
 STYLES = """
 <style>
 [data-testid="stAppViewContainer"] { background: #f3f7fc; }
+
 .block-container {
     max-width: 1700px;
     padding: 4.25rem clamp(1rem, 3vw, 3rem) 2rem;
     container-type: inline-size;
 }
+
+/* Icon-only sidebar */
+[data-testid="stSidebar"]:not([aria-expanded="false"]) {
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    width: 100%;
+    min-width: 0;
+    background: #fff;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    padding: .9rem .65rem;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+    padding-inline: .35rem;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarHeader"] img {
+    display: none;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] button {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 12px;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] button p {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] {
+    background: #195e96;
+    border-color: #195e96;
+    color: #fff;
+}
+
+/* Page header */
 .demo-banner {
     background: linear-gradient(115deg, #112844, #1c4e75);
     border-radius: 18px;
@@ -128,34 +174,29 @@ STYLES = """
     margin-bottom: 1rem;
 }
 .demo-banner .active-page {
-    color: #bfe3ff;
     margin: 0 0 .65rem;
+    color: #bfe3ff;
     font-size: .85rem;
     font-weight: 750;
     letter-spacing: .08em;
     text-transform: uppercase;
 }
 .demo-banner h1 {
-    color: white;
+    color: #fff;
     font-size: clamp(1.5rem, 3vw, 2.35rem);
     line-height: 1.2;
     margin: 0;
     padding: 0;
 }
-.demo-banner p { color: #e3effb; margin: .55rem 0 0; line-height: 1.5; }
-[data-testid="stSidebar"] [data-testid="stButton"] button {
-    justify-content: flex-start;
-    text-align: left;
-    padding: .65rem .85rem;
-    border-radius: 10px;
+.demo-banner p {
+    color: #e3effb;
+    margin: .55rem 0 0;
+    line-height: 1.5;
 }
-[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] {
-    background: #195e96;
-    border-color: #195e96;
-    color: #fff;
-}
+
+/* Prediction form */
 [data-testid="stForm"] {
-    background: white;
+    background: #fff;
     border: 1px solid #d6e3f0;
     border-radius: 16px;
     padding: clamp(.85rem, 1.5vw, 1.4rem);
@@ -189,7 +230,7 @@ STYLES = """
 [data-testid="stFormSubmitButton"] button {
     background: #195e96;
     border-color: #195e96;
-    color: white;
+    color: #fff;
     border-radius: 8px;
 }
 .result-card {
@@ -200,7 +241,6 @@ STYLES = """
     padding: .7rem 1rem;
     font-weight: 650;
     line-height: 1.45;
-    overflow-wrap: anywhere;
 }
 .result-card.negative {
     background: #eaf7f0;
@@ -217,11 +257,13 @@ STYLES = """
     border-color: #efc1c1;
     color: #812f2f;
 }
+
+/* Results, visuals, and project information */
 .project-page {
     max-width: 1160px;
     margin: .85rem auto 1.75rem;
     display: grid;
-    gap: 1.65rem;
+    gap: 1.4rem;
     color: #26334b;
     overflow-wrap: anywhere;
 }
@@ -234,17 +276,21 @@ STYLES = """
 .project-page h3 { font-size: 1.2rem; }
 .project-page p { color: #4b5971; margin: .6rem 0 0; line-height: 1.6; }
 .page-intro { border-bottom: 1px solid #cbd6e8; padding-bottom: 1.15rem; }
-.score-grid, .detail-grid { display: grid; gap: 1.1rem; }
+.score-grid, .detail-grid, .visual-grid { display: grid; gap: 1.1rem; }
 .score-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.visual-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
 .detail-card {
     min-width: 0;
-    background: white;
+    background: #fff;
     border: 1px solid #dce3f0;
     border-radius: 14px;
     padding: clamp(1rem, 2vw, 1.35rem);
 }
-.detail-card.selected { border-top: 4px solid #5946a0; background: #f7f4ff; }
+.detail-card.selected {
+    border-top: 4px solid #5946a0;
+    background: #f7f4ff;
+}
 .score-grid dl {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -259,21 +305,54 @@ STYLES = """
     margin: .15rem 0 0;
 }
 .matrix { width: 100%; table-layout: fixed; margin: .75rem 0 .35rem; }
-.matrix th, .matrix td { padding: .45rem .25rem; text-align: center; font-size: .88rem; }
+.matrix th, .matrix td {
+    padding: .45rem .25rem;
+    text-align: center;
+    font-size: .88rem;
+}
 .matrix td { background: #f7edf0; color: #753d4e; font-weight: 700; }
 .matrix td.correct { background: #eeebfa; color: #483480; }
-.importance-row {
+
+.chart-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: .35rem .75rem;
-    margin: .85rem 0;
+    margin-top: .95rem;
 }
-.importance-row progress {
+.chart-value { font-variant-numeric: tabular-nums; }
+.chart-track {
     grid-column: 1 / -1;
-    width: 100%;
-    height: .6rem;
-    accent-color: #6955b1;
+    height: .65rem;
+    overflow: hidden;
+    background: #edf0f6;
+    border-radius: 10px;
 }
+.chart-fill { height: 100%; background: #7774b8; border-radius: inherit; }
+.chart-fill.emphasis { background: #195e96; }
+.chart-scale {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #4b5971;
+    font-size: .78rem;
+    margin-top: .4rem;
+}
+.outcome-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+    margin-top: .9rem;
+}
+.outcome-tile { border-radius: 10px; padding: .75rem; }
+.outcome-tile.correct { background: #e9f4fc; color: #174c74; }
+.outcome-tile.error { background: #fff1e8; color: #784321; }
+.outcome-tile strong {
+    display: block;
+    font-size: clamp(1.05rem, 2vw, 1.45rem);
+    margin-bottom: .25rem;
+    font-variant-numeric: tabular-nums;
+}
+.outcome-tile span { font-size: .86rem; }
 .project-links { display: flex; flex-wrap: wrap; gap: .75rem; }
 .project-links a {
     display: inline-block;
@@ -284,10 +363,12 @@ STYLES = """
     background: #f7f3ff;
     font-weight: 600;
 }
+
 @container (max-width: 860px) {
     [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .visual-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @container (max-width: 680px) {
     .score-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); }
@@ -428,7 +509,9 @@ def render_results():
             f"<div><dt>{metric}</dt><dd>{value:.2f}%</dd></div>"
             for metric, value in scores.items()
         )
-        cards.append(f'<article class="{style}"><h3>{model}</h3><dl>{metrics}</dl></article>')
+        cards.append(
+            f'<article class="{style}"><h3>{model}</h3><dl>{metrics}</dl></article>'
+        )
 
     tn = OUTCOMES["True negative"]
     tp = OUTCOMES["True positive"]
@@ -444,16 +527,17 @@ def render_results():
         '<section class="detail-grid">'
         '<article class="detail-card"><h3>Decision Tree confusion matrix</h3>'
         '<table class="matrix" aria-label="Decision Tree confusion matrix">'
-        '<thead><tr><th scope="col">Recorded class</th><th scope="col">Predicted 0</th>'
-        '<th scope="col">Predicted 1</th></tr></thead><tbody>'
+        '<thead><tr><th scope="col">Recorded class</th>'
+        '<th scope="col">Predicted 0</th><th scope="col">Predicted 1</th></tr></thead>'
+        '<tbody>'
         f'<tr><th scope="row">Class 0</th><td class="correct">{tn:,}</td><td>{fp:,}</td></tr>'
         f'<tr><th scope="row">Class 1</th><td>{fn:,}</td><td class="correct">{tp:,}</td></tr>'
         '</tbody></table>'
         f'<p>The tree missed {fn:,} positive-labeled records and flagged {fp:,} '
         'negative-labeled records.</p></article>'
         '<article class="detail-card"><h3>Decision Tree tuning</h3>'
-        '<p>GridSearchCV tested six combinations of maximum depth and minimum leaf size '
-        'using three stratified folds within the training set.</p>'
+        '<p>GridSearchCV tested six combinations of maximum depth and minimum leaf '
+        'size using three stratified folds within the training set.</p>'
         '<p>It selected unlimited depth and a minimum of one record per leaf. '
         'Validation F1 was <strong>95.96%</strong>. Test accuracy stayed at '
         '<strong>95.21%</strong>.</p></article>'
@@ -462,34 +546,59 @@ def render_results():
     )
 
 
+def chart_rows(values, scale_max, highlight):
+    rows = []
+    for label, value in values.items():
+        fill = "chart-fill emphasis" if label == highlight else "chart-fill"
+        width = value / scale_max * 100
+        rows.append(
+            f'<div class="chart-row"><span>{label}</span>'
+            f'<strong class="chart-value">{value:.2f}%</strong>'
+            f'<div class="chart-track" aria-hidden="true">'
+            f'<div class="{fill}" style="width:{width:.4f}%"></div></div></div>'
+        )
+    rows.append(
+        f'<div class="chart-scale"><span>0%</span><span>{scale_max}%</span></div>'
+    )
+    return "".join(rows)
+
+
 def render_visuals():
-    st.subheader("Compare model results")
     metrics = list(SCORES.columns)
     saved_metric = st.session_state.get("saved_visual_metric", "Accuracy")
-    metric = st.selectbox("Choose a test metric", metrics, index=metrics.index(saved_metric))
+    metric = st.selectbox("Test metric", metrics, index=metrics.index(saved_metric))
     st.session_state["saved_visual_metric"] = metric
 
-    comparison = SCORES[[metric]].rename(columns={metric: f"{metric} (%)"})
-    st.bar_chart(comparison, height=300)
-
-    st.divider()
-    st.subheader("Decision Tree test outcomes")
-    counts = pd.Series(OUTCOMES, name="Test records").rename_axis("Outcome")
-    st.bar_chart(counts.to_frame(), height=300)
-    st.caption(
-        "False positives are negative-labeled records predicted as positive. "
-        "False negatives are positive-labeled records predicted as negative."
+    model_bars = chart_rows(
+        SCORES[metric].sort_values(ascending=False),
+        scale_max=100,
+        highlight="Decision Tree",
     )
+    feature_bars = chart_rows(FEATURE_IMPORTANCE, scale_max=80, highlight="HbA1c")
 
-    st.divider()
-    st.subheader("Decision Tree feature importance")
-    rows = "".join(
-        f'<div class="importance-row"><span>{feature}</span><strong>{value:.2f}%</strong>'
-        f'<progress max="100" value="{value}" aria-label="{feature}"></progress></div>'
-        for feature, value in FEATURE_IMPORTANCE.items()
-    )
+    outcomes = []
+    for label, count in OUTCOMES.items():
+        style = "correct" if label.startswith("True") else "error"
+        outcomes.append(
+            f'<div class="outcome-tile {style}">'
+            f'<strong>{count:,}</strong><span>{label}</span></div>'
+        )
+
     st.markdown(
-        f'<section class="project-page"><div class="detail-card">{rows}</div></section>',
+        '<div class="project-page">'
+        '<section class="detail-card">'
+        f'<h2>Model comparison · {metric}</h2>{model_bars}</section>'
+        '<section class="visual-grid">'
+        '<article class="detail-card">'
+        '<h3>Decision Tree test outcomes</h3>'
+        f'<div class="outcome-grid">{"".join(outcomes)}</div>'
+        '<p>Blue shows correct classifications. Orange shows false positives and '
+        'false negatives.</p></article>'
+        '<article class="detail-card">'
+        '<h3>Decision Tree feature importance</h3>'
+        '<p>Ten highest importance scores in the fitted tree.</p>'
+        f'{feature_bars}</article>'
+        '</section></div>',
         unsafe_allow_html=True,
     )
 
@@ -516,7 +625,8 @@ def render_about():
         '<section class="detail-card"><h3>Limitations</h3>'
         '<p>The model was trained on synthetic data, and the demo is for educational use. '
         'Some records matched across the Python training and test sets, which may make '
-        'the test scores optimistic. The deployed model requires glucose and HbA1c readings.</p></section>'
+        'the test scores optimistic. The deployed model requires glucose and HbA1c readings.</p>'
+        '</section>'
         '<nav class="project-links" aria-label="Project links">'
         f'<a href="{DATASET_URL}">Kaggle dataset</a>'
         f'<a href="{REPO_URL}">GitHub repository</a>'
@@ -548,11 +658,11 @@ def main():
         current_page = "Predict"
 
     with st.sidebar:
-        st.markdown("### Diabetes Demo")
         for page_name, (icon, _) in pages.items():
             st.button(
-                f"{icon}  {page_name}",
+                icon,
                 key=f"nav_{page_name}",
+                help=page_name,
                 type="primary" if page_name == current_page else "secondary",
                 use_container_width=True,
                 on_click=select_page,
@@ -568,6 +678,7 @@ def main():
         + '</header>',
         unsafe_allow_html=True,
     )
+
     _, render_page = pages[current_page]
     render_page()
 
